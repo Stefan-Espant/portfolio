@@ -36,9 +36,18 @@ const items = [await card(first, 'large'), await card(second), stat, await card(
     padding: 1.375rem;
     border-radius: var(--radius);
   }
+  /* Gepolijst chroomvlak (base.css): glans boven het metalen verloop. */
   & .bento__stat {
-    background: var(--grad);
-    color: var(--on-accent);
+    background: var(--chrome-sheen) -150% 0 / 250% 100% no-repeat, var(--chrome-surface);
+    color: #fff;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .bento__stat:hover { animation: chrome-sheen 1.4s cubic-bezier(0.6, 0, 0.2, 1); }
+  }
+  /* Label en toelichting kleiner, zodat ze naast het grote getal in het blok passen. */
+  & .bento__stat span {
+    font-size: var(--text-sm);
+    line-height: 1.35;
   }
   & .bento__stat strong {
     font-family: var(--font-display);

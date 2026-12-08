@@ -89,6 +89,31 @@ const summary = size === 'large' && project.summary ? renderTemplate`<p class="p
     opacity: 0;
     transform: scale(0.6) rotate(-45deg);
   }
+  /* Chrome-rand bij hover/focus: een metalen conic-verloop in een ring van 1,5px (mask), dat ronddraait. */
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 1.5px;
+    border-radius: inherit;
+    background: var(--chrome-ring);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+  }
+  &:hover::after,
+  &:focus-visible::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &:hover::after {
+      animation: chrome-ring 3s linear infinite;
+    }
+  }
   /* Toetsenbord (en zonder motion.js): pijl direct tonen. */
   &:focus-visible .project-card__arrow {
     opacity: 1;
@@ -106,5 +131,8 @@ const summary = size === 'large' && project.summary ? renderTemplate`<p class="p
 }
 @media (hover: hover) and (prefers-reduced-motion: reduce) {
   .project-card:hover .project-card__arrow { opacity: 1; transform: none; }
+}
+@keyframes chrome-ring {
+  to { --chrome-angle: 360deg; }
 }
 </style>

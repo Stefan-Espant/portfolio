@@ -27,7 +27,7 @@ const filters = types.length > 1
     </div>`
   : ''
 const list = projects.length
-  ? `<ul class="work__grid byz-grid byz-grid--12 byz-gap-md" role="list" data-motion="rise">${cards.join('')}</ul>`
+  ? `<ul class="work__grid byz-grid byz-grid--12 byz-gap-md" role="list">${cards.join('')}</ul>`
   : renderTemplate`<p class="lead">${t('home.empty', locale)}</p>`
 const alternates = routeAlternates('work')
 ---
