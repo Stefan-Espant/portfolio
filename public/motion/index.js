@@ -8,6 +8,7 @@ import { assemble, headings, portrait, rise, unveil } from './reveal.js'
 import { hover } from './hover.js'
 import { nav } from './nav.js'
 import { particles } from './particles.js'
+import { preview } from './preview.js'
 import { marquee } from './marquee.js'
 import { counts } from './count.js'
 import { hscroll, timeline } from './scroll.js'
@@ -39,6 +40,7 @@ if (reduced || !gsap || !ScrollTrigger || !SplitText) {
       portrait(gsap)
       particles()
       if (finePointer) hover(gsap)
+      if (finePointer) preview(gsap)
       marquee(gsap, ScrollTrigger)
       counts(gsap)
       hscroll(gsap)
@@ -48,7 +50,8 @@ if (reduced || !gsap || !ScrollTrigger || !SplitText) {
       // Een fout in een effect mag de inhoud nooit verborgen laten. Halverwege een effect kan inhoud op
       // opacity 0 staan: alles wat een effect verbergt terugzetten.
       gsap.set('[data-motion="intro"] > *, [data-motion="tiles"] > *, [data-motion="rise"] > *, [data-motion="assemble"] > *, [data-motion="portrait"], .project-card, .project-card__cover, .project-card__meta, .project-card__summary', { clearProps: 'all' })
-      document.querySelectorAll('canvas.particles').forEach(canvas => canvas.remove())
+      document.querySelectorAll('canvas.particles, .work-preview').forEach(node => node.remove())
+      document.querySelector('.has-preview')?.classList.remove('has-preview')
       stop()
       console.error(error)
     } finally {
