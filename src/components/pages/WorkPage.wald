@@ -1,17 +1,28 @@
 ---
 import Layout from '../../layouts/Layout.wald'
-import ProjectCard from '../ProjectCard.wald'
-import { getProjects, PROJECT_TYPES } from '../../lib/content'
+import { getProjects, PROJECT_TYPES, transitionName } from '../../lib/content'
 import { accent, localePath, t, type Locale, type MessageKey, routeAlternates } from '../../lib/i18n'
 type Props = { locale: Locale }
 const { locale } = $$props
 const projects = await getProjects(locale)
-// Het eerste uitgelichte project staat breed bovenaan.
-const cards = await Promise.all(projects.map(async (project, index) => {
-  const wide = index === 0 && project.featured
-  const card = await ProjectCard.render({ project, locale, headingLevel: 2, size: wide ? 'large' : 'normal' })
-  return renderTemplate`<li class="work__item byz-col-span-12 ${wide ? 'byz-col-span-lg-8 work__item--wide' : 'byz-col-span-md-6 byz-col-span-lg-4'}" data-filter-item data-type="${project.type}">${new SafeHtml(card)}</li>`
-}))
+// Projectindex: één rij per project. Met muis zweeft de cover mee met de cursor (motion/preview.js);
+// zonder (touch, reduced motion, geen JS) staat er een kleine thumbnail in de rij.
+const rows = projects.map((project, index) => {
+  const n = String(index + 1).padStart(2, '0')
+  const thumb = project.cover
+    ? renderTemplate`<img class="work-row__thumb" src="${project.cover}" alt="" loading="lazy" decoding="async">`
+    : ''
+  return renderTemplate`<li class="work-row" data-filter-item data-type="${project.type}">
+    <a class="work-row__link" href="${localePath('project', locale, project.slug)}" data-preview="${project.cover}">
+      <span class="work-row__n" aria-hidden="true">${n}</span>
+      <h2 class="work-row__title" style="view-transition-name: ${transitionName('title', project.slug)}">${project.title}</h2>
+      <span class="work-row__meta">${t(`type.${project.type}` as MessageKey, locale)}</span>
+      <span class="work-row__year">${project.year ? String(project.year) : ''}</span>
+      ${new SafeHtml(thumb)}
+      <span class="work-row__arrow" aria-hidden="true">→</span>
+    </a>
+  </li>`
+})
 // Alleen types die echt voorkomen, in de vaste volgorde van PROJECT_TYPES.
 const types = PROJECT_TYPES.filter(type => projects.some(project => project.type === type))
 const count = (type?: string) => projects.filter(project => !type || project.type === type).length
@@ -27,7 +38,7 @@ const filters = types.length > 1
     </div>`
   : ''
 const list = projects.length
-  ? `<ul class="work__grid byz-grid byz-grid--12 byz-gap-md" role="list">${cards.join('')}</ul>`
+  ? `<ul class="work__index" role="list" data-preview-list>${rows.join('')}</ul>`
   : renderTemplate`<p class="lead">${t('home.empty', locale)}</p>`
 const alternates = routeAlternates('work')
 ---
@@ -80,11 +91,96 @@ const alternates = routeAlternates('work')
     opacity: 0.6;
     vertical-align: super;
   }
-  & .work__grid {
+  & .work__index {
     list-style: none;
+    border-top: 1px solid var(--line);
   }
-  & .work__item[hidden] {
+  & .work-row {
+    border-bottom: 1px solid var(--line);
+  }
+  & .work-row[hidden] {
     display: none;
+  }
+  & .work-row__link {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+      'n title thumb'
+      'n meta  thumb';
+    align-items: center;
+    column-gap: var(--space-4);
+    row-gap: var(--space-1);
+    padding-block: var(--space-6);
+    color: var(--ink);
+    text-decoration: none;
+  }
+  & .work-row__n {
+    grid-area: n;
+    align-self: start;
+    padding-top: 0.6em;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  & .work-row__title {
+    grid-area: title;
+    font-size: clamp(1.75rem, 5vw, 4.25rem);
+    line-height: 1;
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), color 0.3s;
+  }
+  & .work-row__meta,
+  & .work-row__year {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+  & .work-row__meta { grid-area: meta; }
+  & .work-row__year { display: none; }
+  & .work-row__thumb {
+    grid-area: thumb;
+    width: clamp(88px, 22vw, 140px);
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: calc(var(--radius) * 0.6);
+  }
+  & .work-row__arrow {
+    display: none;
+  }
+  & .work-row__link:hover .work-row__title,
+  & .work-row__link:focus-visible .work-row__title {
+    color: var(--accent);
+    transform: translateX(0.35em);
+  }
+  @media (min-width: 48rem) {
+    & .work-row__link {
+      grid-template-columns: 3rem minmax(0, 1fr) 10rem 4rem auto;
+      grid-template-areas: 'n title meta year thumb';
+      column-gap: var(--space-6);
+      padding-block: var(--space-8);
+    }
+    & .work-row__n { align-self: center; padding-top: 0; }
+    & .work-row__year {
+      display: block;
+      grid-area: year;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  /* Muis + motion (preview.js zet .has-preview): de thumbnail maakt plaats voor de zwevende preview (motion/preview.js). */
+  @media (hover: hover) and (pointer: fine) and (min-width: 48rem) {
+    & .work__index.has-preview .work-row__thumb { display: none; }
+    & .work__index.has-preview .work-row__link { grid-template-areas: 'n title meta year arrow'; }
+    & .work__index.has-preview .work-row__arrow {
+      display: block;
+      grid-area: arrow;
+      color: var(--muted);
+      font-size: var(--text-xl);
+      transition: transform 0.3s, color 0.3s;
+    }
+    & .work__index.has-preview .work-row__link:hover .work-row__arrow {
+      color: var(--accent);
+      transform: translateX(0.25em);
+    }
   }
 }
 </style>
