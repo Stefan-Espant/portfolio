@@ -117,7 +117,7 @@ async function writeOgImages(outDir: string) {
   console.log(`  ✓ ${count} social-afbeeldingen`)
 }
 
-const TAGLINES: Record<Locale, string> = { nl: 'van framework tot frontend', en: 'from framework to frontend', de: 'vom Framework bis zum Frontend' }
+const TAGLINES: Record<Locale, string> = { nl: 'van ontwerp tot frontend', en: 'from design to frontend', de: 'vom Design bis zum Frontend' }
 
 /** De kaart van 1200×630: ijsblauw met de blauwe gloed, het woordmerk en de titel in Bricolage. */
 function card(title: string, locale: Locale) {
