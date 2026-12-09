@@ -24,7 +24,7 @@ const dataTag = `<script type="application/json" data-gallery-images data-wald-n
     <h2 class="section-title" id={id} data-motion="reveal">{new SafeHtml(accent(title))}</h2>
     <p class="section-note">{String(images.length)} {t('gallery.images', locale)}</p>
   </div>
-  <ul class="gallery__grid" role="list" data-layout={layout} data-motion="rise">{new SafeHtml(items)}</ul>
+  <ul class="gallery__grid" role="list" data-layout={layout} data-motion="assemble">{new SafeHtml(items)}</ul>
   {new SafeHtml(dataTag)}
   <dialog class="lightbox" aria-label={t('gallery.dialog', locale)} data-lightbox>
     <figure class="lightbox__figure">

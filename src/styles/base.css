@@ -55,10 +55,43 @@ h3, h4 { letter-spacing: -0.03em; }
   font-variation-settings: var(--serif-sharp);
   letter-spacing: -0.03em;
   padding-right: 0.06em;
-  background: var(--grad);
+  /* Chrome (zie Chrome hieronder): glans boven een metalen verloop. */
+  background: var(--chrome-sheen) -150% 0 / 250% 100% no-repeat, var(--chrome);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+[data-theme='dark'] :is(h1, h2, h3, .accent) em {
+  background-image: var(--chrome-sheen), var(--chrome-on-dark);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(h1, h2, h3, .accent) em:hover { animation: chrome-sheen 1.2s cubic-bezier(0.6, 0, 0.2, 1); }
+}
+
+/* ── Chrome ────────────────────────────────────────────────────────────────────────────────
+   Gepolijst metaal in het merkblauw, als accent bovenop de huidige stijl. Twee lagen tekst-clip: een glans
+   (schuift via background-position) boven een verticaal chroomverloop met een harde "horizon" in het midden. */
+@property --chrome-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+:root {
+  --chrome: linear-gradient(180deg, #c4cbf2 0%, #a3adea 18%, #5f6bcc 40%, #2a3283 49%, #3a46b0 53%, #8f9bf0 66%, #c0c8f5 80%, #7a86da 100%);
+  --chrome-on-dark: linear-gradient(180deg, #e2e6ff 0%, #c8cef7 22%, #8c97e6 44%, #3a4290 50%, #9ba6ff 56%, #d8dcfb 76%, #a3adf5 100%);
+  --chrome-surface: linear-gradient(160deg, #c9cff0 0%, #a8b0e6 18%, #6c77c6 38%, #353d86 50%, #5560bc 58%, #a0aaea 74%, #c4cbf2 88%, #8a94d8 100%);
+  --chrome-sheen: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.85) 50%, transparent 58%);
+  --chrome-ring: conic-gradient(from var(--chrome-angle), #8a93b8, #ffffff, var(--byz-brand-500), #1b1f33, #eef0ff, #5c6488, #8a93b8);
+}
+.chrome-text {
+  background: var(--chrome-sheen) -150% 0 / 250% 100% no-repeat, var(--chrome);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chrome-text { animation: chrome-sheen 1.8s cubic-bezier(0.6, 0, 0.2, 1) 1.2s backwards; }
+  .chrome-text:hover { animation: chrome-sheen 1.2s cubic-bezier(0.6, 0, 0.2, 1); }
+}
+@keyframes chrome-sheen {
+  from { background-position: 150% 0, 0 0; }
+  to { background-position: -150% 0, 0 0; }
 }
 
 a { color: inherit; text-decoration: none; }
@@ -150,22 +183,31 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
 .tags { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: 0; list-style: none; }
 .tag {
   display: inline-block;
-  padding: 0.3rem 0.75rem;
+  padding: calc(0.3rem - 1px) calc(0.75rem - 1px);
+  border: 1px solid transparent;
   border-radius: var(--pill);
-  /* Blauwe tint van het accent, met blauwe tekst (contrast ≥ 4,5:1 in licht en donker). */
-  background: color-mix(in srgb, var(--accent) 10%, var(--card));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  /* Chrome-pil: zacht metalen verloop met een harde lichte "horizon", in een metalen rand (border-box).
+     Blauwe tekst houdt het contrast ≥ 4,5:1; het verloop blijft daarvoor licht. */
+  background:
+    var(--chrome-sheen) -150% 0 / 250% 100% no-repeat padding-box,
+    linear-gradient(180deg, #f6f7ff 0%, #e4e8fb 46%, #d3d9f5 52%, #eceffd 100%) padding-box,
+    linear-gradient(180deg, #c4cbf2, #7a86da 50%, #3a46b0 52%, #a3adea) border-box;
   color: var(--accent);
   font-size: var(--text-sm);
   font-weight: 500;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .tag:hover { animation: chrome-sheen 1.1s cubic-bezier(0.6, 0, 0.2, 1); }
+}
 [data-theme='dark'] .tag {
-  background: color-mix(in srgb, var(--accent) 24%, var(--card));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 30%, transparent);
+  background:
+    var(--chrome-sheen) -150% 0 / 250% 100% no-repeat padding-box,
+    linear-gradient(180deg, #2c3157 0%, #222648 46%, #171a35 52%, #262a4e 100%) padding-box,
+    linear-gradient(180deg, #e2e6ff, #8c97e6 50%, #3a4290 52%, #a3adf5) border-box;
   color: #a9c4ff;
 }
 @media (forced-colors: active) {
-  .tag { border: 1px solid CanvasText; }
+  .tag { border: 1px solid CanvasText; background: none; }
 }
 .label { display: inline-flex; align-items: center; gap: var(--space-3); color: var(--muted); font-size: var(--text-sm); font-weight: 500; }
 
@@ -203,9 +245,9 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
 /* ── Systeeminstellingen ────────────────────────────────────────────────────────────────── */
 
 @media (forced-colors: active) {
-  :is(h1, h2, h3, .accent) em { background: none; color: CanvasText; }
+  :is(h1, h2, h3, .accent) em, .chrome-text { background: none; color: CanvasText; }
 }
 @media print {
   body::before { display: none; }
-  :is(h1, h2, h3, .accent) em { background: none; color: #000; }
+  :is(h1, h2, h3, .accent) em, .chrome-text { background: none; color: #000; }
 }

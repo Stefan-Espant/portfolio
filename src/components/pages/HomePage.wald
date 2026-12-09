@@ -49,10 +49,11 @@ const alternates = routeAlternates('home')
 ---
 <Layout title={t('home.title', locale)} fullTitle={true} description={t('home.description', locale)} path={localePath('home', locale)} locale={locale} alternates={alternates}>
   <main id="main" class="home">
-    <header class="home__hero container" data-motion="intro">
+    <header class="home__hero container" data-motion="intro" data-particles>
       {new SafeHtml(statusHtml)}
       <h1 class="home__title">{new SafeHtml(accent(t('home.heading', locale)))}</h1>
-      <p class="lead">{t('home.lead', locale)}</p>
+      <p class="lead home__lead">{t('home.lead', locale)}</p>
+      <span class="home__portrait" data-motion="portrait"><img class="home__portrait-img" src="/images/stefan/webp/stefan-duotone-440.webp" srcset="/images/stefan/webp/stefan-duotone-220.webp 220w, /images/stefan/webp/stefan-duotone-440.webp 440w, /images/stefan/webp/stefan-duotone-752.webp 752w" sizes="(min-width: 48rem) 400px, 240px" alt={t('about.portrait', locale)} width="752" height="752" decoding="async" /></span>
     </header>
 
     <section class="container" aria-labelledby="featured-title">
@@ -94,10 +95,77 @@ const alternates = routeAlternates('home')
 
 <style>
 .home {
+  /* Geen horizontale scroll door elementen die buiten de pagina uitsteken. clip (geen hidden), zodat sticky
+     en de gepinde strook blijven werken. */
+  overflow-x: clip;
+
   & .home__hero {
+    position: relative;
     display: grid;
     gap: var(--space-6);
-    padding-block: clamp(3rem, 9vw, 7.5rem) var(--space-8);
+    padding-block: clamp(3rem, 9vw, 7.5rem) clamp(var(--space-12), 7vw, var(--space-16) * 1.5);
+  }
+  /* Portret naast de introtekst: op brede schermen rechts van de lead, op mobiel eronder. */
+  @media (min-width: 48rem) {
+    & .home__hero {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+    }
+    & .home__hero > :not(.home__lead, .home__portrait) {
+      grid-column: 1 / -1;
+    }
+    /* De kaart schuift half achter de onderste regel van de titel; de titel ligt erboven. */
+    & .home__portrait {
+      align-self: start;
+      /* Bovenkant halverwege de onderste titelregel: halve regel (titelgrootte) plus de rij-afstand. */
+      margin-top: calc(-0.5 * var(--text-3xl) - var(--space-6));
+    }
+  }
+  /* Vrijstaand portret (duotoon ingebakken, transparante achtergrond) in een kaart. Bij het scrollen
+     parallax en vervagen (motion/reveal.js: portrait). */
+  & .home__portrait {
+    display: block;
+    width: clamp(240px, 27vw, 400px);
+    aspect-ratio: 1;
+  }
+  & .home__portrait-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  /* Heel licht raster achter de hero, vervaagt naar de randen. */
+  & .home__hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--page-gutter));
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    opacity: 0.5;
+    mask-image: radial-gradient(ellipse 70% 65% at 60% 45%, #000 20%, transparent 75%);
+  }
+  /* Particles (motion/particles.js) liggen over de hele hero, achter de inhoud. De canvas staat buiten de
+     grid-flow (absoluut); de inhoud ligt erboven. */
+  & .particles {
+    position: absolute;
+    inset: 0 calc(-1 * var(--page-gutter));
+    width: calc(100% + 2 * var(--page-gutter));
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  & .home__hero > :not(.particles) {
+    position: relative;
+    z-index: 1;
+  }
+  /* De titel ligt boven de portretkaart, die er half achter schuift. */
+  & .home__hero > .home__title {
+    z-index: 2;
   }
   & .home__title {
     max-width: 22ch;
@@ -179,10 +247,15 @@ const alternates = routeAlternates('home')
   & .home__cta-title {
     font-size: clamp(2.25rem, 1.5rem + 3vw, 4.25rem);
   }
+  /* Chrome komt uit base.css (accent-em); in het donkere contactblok de zilveren variant. */
   & .home__cta-title em {
-    background: var(--grad-on-dark);
-    -webkit-background-clip: text;
-    background-clip: text;
+    background-image: var(--chrome-sheen), var(--chrome-on-dark);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Glans na de inschuif-animatie (0,5 s + 1,6 s); beide animaties naast elkaar. */
+    & .home__title em {
+      animation: home-em-shift 1.6s cubic-bezier(0.45, 0, 0.2, 1) 0.5s backwards, chrome-sheen 1.8s cubic-bezier(0.6, 0, 0.2, 1) 1.9s backwards;
+    }
   }
   & .home__cta-text {
     max-width: 52ch;
