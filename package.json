@@ -19,12 +19,19 @@
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",
     "marked": "^18.1.1",
-    "satori": "^0.63.2",
-    "sharp": "^0.33.5",
+    "satori": "^0.64.3",
+    "sharp": "^0.35.6",
     "tsx": "^4.23.15",
     "vitest": "^5.0.4"
   },
   "engines": {
     "node": ">=22"
+  },
+  "overrides": {
+    "@waldjs/cli": {
+      "sharp": "$sharp",
+      "vite": "^6.4.4",
+      "esbuild": ">=0.25.0"
+    }
   }
 }
