@@ -55,6 +55,10 @@ h3, h4 { letter-spacing: -0.03em; }
   font-variation-settings: var(--serif-sharp);
   letter-spacing: -0.03em;
   padding-right: 0.06em;
+  /* De achtergrond (en dus de tekst-clip) loopt door tot onder de staarten (g, j, p) en boven de stokken:
+     koppen hebben een krappe regelhoogte. De negatieve marge houdt de opmaak gelijk. */
+  padding-block: 0.12em 0.28em;
+  margin-block: -0.12em -0.28em;
   /* Chrome (zie Chrome hieronder): glans boven een metalen verloop. */
   background: var(--chrome-sheen) -150% 0 / 250% 100% no-repeat, var(--chrome);
   -webkit-background-clip: text;
