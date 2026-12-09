@@ -49,7 +49,7 @@ const alternates = routeAlternates('home')
 ---
 <Layout title={t('home.title', locale)} fullTitle={true} description={t('home.description', locale)} path={localePath('home', locale)} locale={locale} alternates={alternates}>
   <main id="main" class="home">
-    <header class="home__hero container" data-motion="intro">
+    <header class="home__hero container" data-motion="intro" data-particles>
       {new SafeHtml(statusHtml)}
       <h1 class="home__title">{new SafeHtml(accent(t('home.heading', locale)))}</h1>
       <p class="lead home__lead">{t('home.lead', locale)}</p>
@@ -100,6 +100,7 @@ const alternates = routeAlternates('home')
   overflow-x: clip;
 
   & .home__hero {
+    position: relative;
     display: grid;
     gap: var(--space-6);
     padding-block: clamp(3rem, 9vw, 7.5rem) clamp(var(--space-12), 7vw, var(--space-16) * 1.5);
@@ -114,10 +115,6 @@ const alternates = routeAlternates('home')
       grid-column: 1 / -1;
     }
     /* De kaart schuift half achter de onderste regel van de titel; de titel ligt erboven. */
-    & .home__title {
-      position: relative;
-      z-index: 1;
-    }
     & .home__portrait {
       align-self: start;
       /* Bovenkant halverwege de onderste titelregel: halve regel (titelgrootte) plus de rij-afstand. */
@@ -130,16 +127,45 @@ const alternates = routeAlternates('home')
     display: block;
     width: clamp(240px, 27vw, 400px);
     aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: var(--radius);
-    background: var(--card);
-    box-shadow: var(--edge);
   }
   & .home__portrait-img {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+  /* Heel licht raster achter de hero, vervaagt naar de randen. */
+  & .home__hero::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(-1 * var(--page-gutter));
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    background-position: center top;
+    opacity: 0.5;
+    mask-image: radial-gradient(ellipse 70% 65% at 60% 45%, #000 20%, transparent 75%);
+  }
+  /* Particles (motion/particles.js) liggen over de hele hero, achter de inhoud. De canvas staat buiten de
+     grid-flow (absoluut); de inhoud ligt erboven. */
+  & .particles {
+    position: absolute;
+    inset: 0 calc(-1 * var(--page-gutter));
+    width: calc(100% + 2 * var(--page-gutter));
+    height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  & .home__hero > :not(.particles) {
+    position: relative;
+    z-index: 1;
+  }
+  /* De titel ligt boven de portretkaart, die er half achter schuift. */
+  & .home__hero > .home__title {
+    z-index: 2;
   }
   & .home__title {
     max-width: 22ch;

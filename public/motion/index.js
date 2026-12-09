@@ -7,6 +7,7 @@ import { drift } from './drift.js'
 import { assemble, headings, portrait, rise, unveil } from './reveal.js'
 import { hover } from './hover.js'
 import { nav } from './nav.js'
+import { particles } from './particles.js'
 import { marquee } from './marquee.js'
 import { counts } from './count.js'
 import { hscroll, timeline } from './scroll.js'
@@ -36,6 +37,7 @@ if (reduced || !gsap || !ScrollTrigger || !SplitText) {
       unveil(gsap, SplitText)
       assemble(gsap)
       portrait(gsap)
+      particles()
       if (finePointer) hover(gsap)
       marquee(gsap, ScrollTrigger)
       counts(gsap)
@@ -46,6 +48,7 @@ if (reduced || !gsap || !ScrollTrigger || !SplitText) {
       // Een fout in een effect mag de inhoud nooit verborgen laten. Halverwege een effect kan inhoud op
       // opacity 0 staan: alles wat een effect verbergt terugzetten.
       gsap.set('[data-motion="intro"] > *, [data-motion="tiles"] > *, [data-motion="rise"] > *, [data-motion="assemble"] > *, [data-motion="portrait"], .project-card, .project-card__cover, .project-card__meta, .project-card__summary', { clearProps: 'all' })
+      document.querySelectorAll('canvas.particles').forEach(canvas => canvas.remove())
       stop()
       console.error(error)
     } finally {
