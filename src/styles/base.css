@@ -272,3 +272,12 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
     object-fit: cover;
   }
 }
+/* Light mode: dunne rand, zodat een lichte cover niet wegvalt tegen de lichte pagina (geen schaduw). */
+[data-theme='light'] .work-preview::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid var(--line);
+  border-radius: inherit;
+}
