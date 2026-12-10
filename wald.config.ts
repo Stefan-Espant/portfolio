@@ -1,3 +1,4 @@
+import { buildSync } from 'esbuild'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
@@ -12,6 +13,16 @@ mkdirSync('public/vendor', { recursive: true })
 for (const file of ['gsap.min.js', 'ScrollTrigger.min.js', 'SplitText.min.js']) {
   copyFileSync(join(gsapDist, file), join('public/vendor', file))
 }
+// De 3D-skillflessen (three.js + cannon-es) als één ES-module; laadt pas bij de skills-sectie.
+buildSync({
+  entryPoints: ['src/bottles/bottles.js'],
+  bundle: true,
+  format: 'esm',
+  minify: true,
+  legalComments: 'none',
+  outfile: 'public/vendor/bottles.js',
+  logLevel: 'warning'
+})
 
 // Lokaal staan de Centaur- en GitHub-gegevens in .env; op Vercel komen ze uit de project-env
 // vars (die winnen, vandaar ??=). BOM strippen: sommige editors zetten er een voor.

@@ -9,6 +9,7 @@ import { hover } from './hover.js'
 import { nav } from './nav.js'
 import { particles } from './particles.js'
 import { preview } from './preview.js'
+import { skillBottles } from './bottles.js'
 import { marquee } from './marquee.js'
 import { counts } from './count.js'
 import { hscroll, timeline } from './scroll.js'
@@ -45,6 +46,7 @@ if (reduced || !gsap || !ScrollTrigger || !SplitText) {
       counts(gsap)
       hscroll(gsap)
       timeline(gsap)
+      skillBottles()
       ScrollTrigger.refresh()
     } catch (error) {
       // Een fout in een effect mag de inhoud nooit verborgen laten. Halverwege een effect kan inhoud op
