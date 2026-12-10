@@ -46,12 +46,12 @@ for (const skill of skills) groups.set(skill.category, [...(groups.get(skill.cat
 const known = Object.keys(CATEGORIES)
 const rankOf = (category: string) => (known.includes(category) ? known.indexOf(category) : known.length)
 const skillGroups = [...groups].sort(([a], [b]) => rankOf(a) - rankOf(b)).map(([category, names]) => renderTemplate`
-  <div class="card about__skill-group">
+  <div class="card about__skill-group" data-bottle>
     ${new SafeHtml(category ? renderTemplate`<h3 class="about__skill-category">${CATEGORIES[category] ?? category}</h3>` : '')}
     <ul class="tags" role="list">${new SafeHtml(names.map(name => renderTemplate`<li class="tag">${name}</li>`).join(''))}</ul>
   </div>`).join('')
 const skillsHtml = skills.length
-  ? renderTemplate`<section class="container" aria-labelledby="skills-title">${new SafeHtml(sectionHead('skills-title', 'about.skills'))}<div class="about__skill-groups" data-motion="rise">${new SafeHtml(skillGroups)}</div></section>`
+  ? renderTemplate`<section class="container" aria-labelledby="skills-title">${new SafeHtml(sectionHead('skills-title', 'about.skills'))}<div class="about__skills" data-bottles data-text-shake="${t('about.bottlesShake', locale)}" data-text-motion-on="${t('about.bottlesMotionOn', locale)}" data-text-motion-off="${t('about.bottlesMotionOff', locale)}"><div class="about__skill-groups" data-motion="rise">${new SafeHtml(skillGroups)}</div></div></section>`
   : ''
 
 const repoItems = (repos ?? []).map(repo => renderTemplate`
@@ -234,6 +234,82 @@ const alternates = routeAlternates('about')
   }
   & .about__repo-meta {
     font-size: var(--text-sm);
+  }
+  /* 3D-flessen (src/bottles/bottles.js). Zonder JS, WebGL of met reduced motion blijven de kaarten.
+     Met flessen worden de kaarten visueel verborgen, maar niet voor schermlezers en zoekmachines.
+     Genest in .about: WaldJS scoped dan niet op een attribuut dat JS-elementen missen. */
+  & .about__skills.has-bottles .about__skill-groups {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  & .bottles__controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+  & .bottles__btn {
+    padding: 0.5rem 0.95rem;
+    border: 0;
+    border-radius: var(--pill);
+    background: var(--card);
+    box-shadow: var(--edge);
+    color: var(--ink);
+    font: 500 var(--text-sm) / 1.2 var(--font-sans);
+    cursor: pointer;
+  }
+  & .bottles__btn[aria-pressed='true'] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  & .bottles {
+    position: relative;
+    height: clamp(26rem, 62vw, 44rem);
+    margin-inline: calc(-1 * var(--page-gutter));
+  }
+  & .bottles canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* pan-y: verticaal scrollen blijft werken op touch, horizontaal vegen schudt de fles */
+    touch-action: pan-y;
+    cursor: grab;
+    -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 52%, #000 60%, transparent 100%);
+    mask-image: radial-gradient(ellipse 62% 64% at 50% 52%, #000 60%, transparent 100%);
+  }
+  & .bottles canvas:active { cursor: grabbing; }
+  & .bottles__names span {
+    position: absolute;
+    transform: translate(-50%, 1.9rem);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    pointer-events: none;
+  }
+  & .bottles__tip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    pointer-events: none;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, -160%) scale(0.92);
+    transition: opacity 0.15s, transform 0.15s;
+  }
+  & .bottles__tip.is-shown {
+    opacity: 1;
+    transform: translate(-50%, -160%) scale(1);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .bottles__tip.is-shown { animation: chrome-sheen 1.1s cubic-bezier(0.6, 0, 0.2, 1); }
+  }
+  @media (max-width: 40rem) {
+    & .bottles { height: clamp(34rem, 165vw, 46rem); }
   }
 }
 </style>
