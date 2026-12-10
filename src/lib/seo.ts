@@ -171,7 +171,7 @@ export function buildLlms(input: { projects: Project[]; posts: Post[] }): string
     `> ${SITE_NAME} is a frontend developer and designer from the Netherlands who designs and builds fast, accessible websites, and the creator of the static-first web framework WaldJS and the headless CMS Centaur CMS.`,
     '',
     '- Graduate of Frontend Design & Development at the Amsterdam University of Applied Sciences (Hogeschool van Amsterdam), and earlier Media Design and Desktop Publishing at Mediacollege Amsterdam.',
-    '- Frontend developer at Pepperflow (June to November 2026), before that developer at Esens Design (September 2024 to May 2026), and owner of Espant Design (graphic and web design).',
+    '- Frontend developer at Pepperflow (June to November 2026), before that frontend developer at Esens Design (September 2024 to May 2026), and owner of Espant Design (graphic and web design).',
     '- Works with HTML, CSS, JavaScript, TypeScript, Vue/Nuxt, SvelteKit, Node.js, PostgreSQL, Figma and Adobe Creative Cloud.',
     '- The site is available in Dutch (default, /), English (/en) and German (/de).',
     '',
