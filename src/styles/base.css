@@ -226,6 +226,8 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
   [data-motion='intro'] > :nth-child(3) { animation-delay: 0.12s; }
   [data-motion='intro'] > :nth-child(4) { animation-delay: 0.18s; }
   [data-motion='intro'] > :nth-child(n + 5) { animation-delay: 0.24s; }
+  /* De lead is de LCP: Chrome telt die pas als een fade vanaf opacity 0 klaar is (~1 s later). Alleen schuiven. */
+  [data-motion='intro'] > .lead { animation-name: intro-shift; }
   [data-motion='tiles'] > * { animation: intro-tile 1s var(--ease-out) 0.2s backwards; }
   [data-motion='tiles'] > :nth-child(2) { animation-delay: 0.26s; }
   [data-motion='tiles'] > :nth-child(3) { animation-delay: 0.32s; }
@@ -233,6 +235,7 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
   [data-motion='tiles'] > :nth-child(n + 5) { animation-delay: 0.44s; }
 }
 @keyframes intro-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes intro-shift { from { transform: translateY(14px); } }
 @keyframes intro-tile { from { opacity: 0; transform: scale(0.96); } }
 
 /* SplitText-maskers (motion/intro.js, reveal.js): ruimte voor de onderkant van g, j en p bij regelhoogte 1,
