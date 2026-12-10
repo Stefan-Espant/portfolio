@@ -4,6 +4,7 @@
 // blijven voor schermlezers en zoekmachines staan; het canvas is aria-hidden.
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import * as CANNON from 'cannon-es'
 
 // maten (wereldeenheden)
@@ -17,6 +18,7 @@ const TOP = BODY_H + SHOULDER + NECK_H
  * @returns {() => void} opruimen
  */
 export function bottles(root, text) {
+  performance.mark('bottles:start')
   const groups = [...root.querySelectorAll('[data-bottle]')].map(el => ({
     name: el.querySelector('h3')?.textContent.trim() ?? '',
     skills: [...el.querySelectorAll('li')].map(li => li.textContent.trim()).filter(Boolean),
@@ -52,10 +54,12 @@ export function bottles(root, text) {
 
   // ── renderer ────────────────────────────────────────────────────────────────────────────────
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2))
+  // 1,5× is op retina niet van 2× te onderscheiden bij glas en chrome, en scheelt ~44% pixels
+  let pixelRatio = Math.min(devicePixelRatio, 1.5)
+  renderer.setPixelRatio(pixelRatio)
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.shadowMap.enabled = true
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap
+  renderer.shadowMap.type = THREE.PCFShadowMap
   stage.prepend(renderer.domElement)
   // Opaak in de paginakleur: alleen dan breekt het glas (transmissie) helder. De randen vervagen met
   // een CSS-mask. Kleur volgt het thema.
@@ -95,20 +99,19 @@ export function bottles(root, text) {
   const chrome = extra => new THREE.MeshPhysicalMaterial({
     color: 0x8c97e6, metalness: 1, roughness: 0.14, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 3.2, ...extra,
   })
-  const capMat = chrome()
   const corkMat = chrome({ color: 0x3a4290, roughness: 0.2, envMapIntensity: 2.4 })
-  const outerGeo = new THREE.LatheGeometry(profile(), 64)
+  const outerGeo = new THREE.LatheGeometry(profile(), 48)
   const lipGeo = new THREE.TorusGeometry(NECK_R + 0.012, 0.028, 16, 48)
   const corkGeo = new THREE.CylinderGeometry(NECK_R - 0.012, NECK_R - 0.03, 0.2, 32)
-  const capGeo = new THREE.SphereGeometry(PILL_R, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2)
   const fontFamily = getComputedStyle(document.body).fontFamily
-  const disposables = [floorGeo, floorMat, outerGeo, lipGeo, corkGeo, capGeo, glassMat, capMat, corkMat, envMap, pmrem]
+  const disposables = [floorGeo, floorMat, outerGeo, lipGeo, corkGeo, glassMat, corkMat, envMap, pmrem]
 
   // ── flessen ─────────────────────────────────────────────────────────────────────────────────
   const bottles = groups.map(group => {
     const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -9.82, 0) })
     world.defaultContactMaterial.restitution = 0.25
     world.defaultContactMaterial.friction = 0.25
+    world.allowSleep = true   // stilliggende capsules rekenen niet mee
     // binnenkant: bodem, plafond onder de schouder, ring van wanden
     const wall = new CANNON.Body({ type: CANNON.Body.STATIC })
     const inner = R - 0.035, N = 20, wt = 0.2
@@ -131,29 +134,23 @@ export function bottles(root, text) {
 
     const pills = group.skills.map((label, j) => {
       const len = Math.min(0.62, 0.2 + label.length * 0.04)
+      // één mesh per capsule (kopjes + middenstuk samengevoegd): 1 draw call i.p.v. 3
       const textures = pillTextures(label, len, fontFamily)
-      const midMat = chrome({ color: 0xffffff, metalness: 0.75, roughness: 0.16, ...textures, emissive: 0xffffff, emissiveIntensity: 0.55 })
-      const midGeo = new THREE.CylinderGeometry(PILL_R, PILL_R, len, 32, 1, true)
-      disposables.push(textures.map, textures.emissiveMap, midMat, midGeo)
-      const mesh = new THREE.Group()
-      const mid = new THREE.Mesh(midGeo, midMat)
-      mid.userData = { label }
-      mesh.add(mid)
-      for (const sign of [1, -1]) {
-        const cap = new THREE.Mesh(capGeo, capMat)
-        cap.position.y = sign * len / 2; if (sign < 0) cap.rotation.x = Math.PI
-        mesh.add(cap)
-      }
-      mesh.traverse(o => { o.castShadow = true; o.receiveShadow = true })
+      const geo = pillGeometry(len, textures.capV)
+      const mat = chrome({ color: 0xffffff, metalness: 0.8, roughness: 0.15, map: textures.map, emissiveMap: textures.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0.55 })
+      disposables.push(textures.map, textures.emissiveMap, mat, geo)
+      const mesh = new THREE.Mesh(geo, mat)
+      mesh.userData = { label }
+      mesh.castShadow = true; mesh.receiveShadow = true
       tilt.add(mesh)
-      const body = new CANNON.Body({ mass: 0.05, linearDamping: 0.08, angularDamping: 0.12 })
+      const body = new CANNON.Body({ mass: 0.05, linearDamping: 0.08, angularDamping: 0.12, sleepSpeedLimit: 0.08, sleepTimeLimit: 0.6 })
       body.addShape(new CANNON.Cylinder(PILL_R, PILL_R, len, 10))
       body.addShape(new CANNON.Sphere(PILL_R), new CANNON.Vec3(0, len / 2, 0))
       body.addShape(new CANNON.Sphere(PILL_R), new CANNON.Vec3(0, -len / 2, 0))
       body.position.set(j % 2 ? 0.16 : -0.16, 0.2 + j * 0.15, (Math.random() - 0.5) * 0.3)
       body.quaternion.setFromEuler(Math.PI / 2 + (Math.random() - 0.5), Math.random() * 3, 0)
       world.addBody(body)
-      return { mesh, mid, body }
+      return { mesh, body }
     })
     return { world, holder, tilt, pills, wobble: { x: 0, z: 0, vx: 0, vz: 0 } }
   })
@@ -189,6 +186,7 @@ export function bottles(root, text) {
   // ── interactie ──────────────────────────────────────────────────────────────────────────────
   function jolt(b, ix, iy, iz = 0) {
     for (const { body } of b.pills) {
+      body.wakeUp()
       body.velocity.x += ix * (0.6 + Math.random() * 0.8)
       body.velocity.y += iy * (0.6 + Math.random() * 0.8)
       body.velocity.z += iz + (Math.random() - 0.5) * Math.abs(iy) * 0.6
@@ -201,7 +199,7 @@ export function bottles(root, text) {
   shakeBtn.addEventListener('click', () => shakeAll())
 
   const ray = new THREE.Raycaster(), ndc = new THREE.Vector2()
-  const mids = bottles.flatMap(b => b.pills.map(p => p.mid))
+  const mids = bottles.flatMap(b => b.pills.map(p => p.mesh))
   const toNdc = e => {
     const r = renderer.domElement.getBoundingClientRect()
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
@@ -250,7 +248,7 @@ export function bottles(root, text) {
       hovered = m
       if (m) { m.material.emissiveIntensity = 1; tip.textContent = m.userData.label }
       tip.classList.toggle('is-shown', !!m)
-      canvas.style.cursor = m ? 'pointer' : ''
+      canvas.style.cursor = m ? 'var(--cursor-pointer, pointer)' : ''
       wake()
     }
     if (m) {
@@ -269,7 +267,12 @@ export function bottles(root, text) {
     const a = e.acceleration
     if (a && Math.hypot(a.x || 0, a.y || 0, a.z || 0) > 10) bottles.forEach(b => jolt(b, -(a.x || 0) * 0.25, Math.abs(a.y || 0) * 0.3 + 1.5, (a.z || 0) * 0.15))
   }
-  const onTilt = e => { if (e.gamma != null) { gravX = Math.max(-1, Math.min(1, e.gamma / 40)); wake() } }
+  const onTilt = e => {
+    if (e.gamma == null) return
+    const g = Math.max(-1, Math.min(1, e.gamma / 40))
+    if (Math.abs(g - gravX) > 0.05) bottles.forEach(b => b.pills.forEach(p => p.body.wakeUp()))
+    gravX = g; wake()
+  }
   let motionOn = false
   function setMotion(on) {
     motionOn = on
@@ -293,8 +296,23 @@ export function bottles(root, text) {
   const clock = new THREE.Clock()
   const v3 = new THREE.Vector3()
   function wake() { still = 0; if (visible && !running) { running = true; clock.getDelta(); renderer.setAnimationLoop(frame) } }
+  // Houdt het toestel het niet bij (mediaan > 24 ms over 40 frames), dan schaduwen uit en resolutie omlaag.
+  const samples = []
+  let degraded = 0
+  function adapt(dt) {
+    samples.push(dt)
+    if (samples.length < 40) return
+    const median = samples.sort((a, b) => a - b)[20]
+    samples.length = 0
+    if (median <= 0.024 || degraded >= 2) return
+    degraded++
+    if (degraded === 1) { renderer.shadowMap.enabled = false; key.castShadow = false; scene.traverse(o => { if (o.material) o.material.needsUpdate = true }) }
+    else { pixelRatio = 1; renderer.setPixelRatio(1); layout() }
+  }
   function frame() {
-    const dt = Math.min(clock.getDelta(), 1 / 30)
+    const raw = clock.getDelta()
+    adapt(raw)
+    const dt = Math.min(raw, 1 / 30)
     let energy = 0
     for (const b of bottles) {
       const t = b.wobble
@@ -304,7 +322,7 @@ export function bottles(root, text) {
       b.tilt.rotation.set(t.x, 0, t.z)
       b.tilt.position.set(-Math.sign(t.z) * R * (1 - Math.cos(t.z)), R * (Math.abs(Math.sin(t.z)) + Math.abs(Math.sin(t.x))) + 0.002, Math.sign(t.x) * R * (1 - Math.cos(t.x)))
       b.world.gravity.set(gravX * 9.82 * 0.8, -9.82, 0)
-      b.world.step(1 / 120, dt, 6)
+      b.world.step(1 / 60, dt, 3)
       energy += Math.abs(t.vx) + Math.abs(t.vz) + Math.abs(t.x) + Math.abs(t.z)
       for (const { mesh, body } of b.pills) {
         if (Math.hypot(body.position.x, body.position.z) > R - PILL_R || body.position.y < 0 || body.position.y > BODY_H + 0.4) {
@@ -327,6 +345,8 @@ export function bottles(root, text) {
   io.observe(stage)
   root.classList.add('has-bottles')
   layout()
+  renderer.compileAsync?.(scene, camera).then(wake)   // shaders vooraf: geen hapering bij het eerste frame
+  performance.measure('bottles:init', 'bottles:start')
   setTimeout(() => shakeAll(2), 500)
 
   return function destroy() {
@@ -353,18 +373,40 @@ function profile() {
 // label op het middenstuk: cilinder-UV (u rond de omtrek, v over de lengte), naam drie keer rondom.
 // map = blauw chrome met witte tekst, emissiveMap = alleen de tekst, zodat die ook in de schaduw leesbaar is.
 function pillTextures(label, len, fontFamily) {
-  const W = 1024, H = Math.round(W * len / (2 * Math.PI * PILL_R))
+  // 512 breed (was 1024): 4× minder videogeheugen, op deze schermgrootte even scherp.
+  // Onderaan een strook in kopjes-kleur; de UV's van de kopjes wijzen daarheen (zie pillGeometry).
+  const W = 512, H = Math.round(W * len / (2 * Math.PI * PILL_R)), STRIP = 8
   const make = withBg => {
-    const c = document.createElement('canvas'); c.width = W; c.height = H
+    const c = document.createElement('canvas'); c.width = W; c.height = H + STRIP
     const g = c.getContext('2d')
     g.fillStyle = withBg ? '#6670c4' : '#000'; g.fillRect(0, 0, W, H)
+    g.fillStyle = withBg ? '#8c97e6' : '#000'; g.fillRect(0, H, W, STRIP)
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    let size = 150; g.font = `600 ${size}px ${fontFamily}`
+    let size = 75; g.font = `600 ${size}px ${fontFamily}`
     const fit = Math.min(H * 0.86 / g.measureText(label).width, (W / 3) * 0.6 / size)
     if (fit < 1) { size *= fit; g.font = `600 ${size}px ${fontFamily}` }
     for (const u of [1 / 6, 1 / 2, 5 / 6]) { g.save(); g.translate(W * u, H / 2); g.rotate(Math.PI / 2); g.fillText(label, 0, 0); g.restore() }
-    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
     return t
   }
-  return { map: make(true), emissiveMap: make(false) }
+  return { map: make(true), emissiveMap: make(false), capV: STRIP / 2 / (H + STRIP) }
+}
+
+// capsule als één geometrie: open cilinder (UV over het label) + twee halve bollen (UV in de kopjes-strook)
+function pillGeometry(len, capV) {
+  const mid = new THREE.CylinderGeometry(PILL_R, PILL_R, len, 24, 1, true)
+  const uv = mid.attributes.uv
+  const s = capV * 2   // label-deel van de texture begint boven de strook
+  for (let i = 0; i < uv.count; i++) uv.setY(i, s + uv.getY(i) * (1 - s))
+  const caps = [1, -1].map(sign => {
+    const cap = new THREE.SphereGeometry(PILL_R, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2)
+    if (sign < 0) cap.rotateX(Math.PI)
+    cap.translate(0, sign * len / 2, 0)
+    const cuv = cap.attributes.uv
+    for (let i = 0; i < cuv.count; i++) cuv.setXY(i, 0.5, capV)
+    return cap
+  })
+  const geo = mergeGeometries([mid, ...caps])
+  ;[mid, ...caps].forEach(g => g.dispose())
+  return geo
 }

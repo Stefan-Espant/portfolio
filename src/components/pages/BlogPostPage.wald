@@ -153,6 +153,33 @@ const nextHtml = next
   & .post__body ol {
     padding-left: 1.4em;
   }
+  & .post__body li + li {
+    margin-top: 0.4em;
+  }
+  /* Tabellen uit het CMS: block + overflow, zodat een brede vergelijking op mobiel horizontaal scrolt
+     in plaats van de pagina breder te maken. */
+  & .post__body table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+  & .post__body :is(th, td) {
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+    min-width: 8rem;
+  }
+  & .post__body thead th {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  & .post__body tbody td:first-child {
+    font-weight: 600;
+  }
   & .post__next {
     margin-top: var(--space-24);
   }

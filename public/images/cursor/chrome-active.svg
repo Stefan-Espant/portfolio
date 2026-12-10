@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <!-- chrome zoals de .tag: licht verloop met een harde donkere "horizon" in het midden -->
+    <linearGradient id="b" x1="0" y1="0" x2=".35" y2="1">
+      <stop offset="0" stop-color="#f6f7ff"/><stop offset=".42" stop-color="#b9c0f5"/>
+      <stop offset=".5" stop-color="#6f79d4"/><stop offset=".52" stop-color="#2a3190"/>
+      <stop offset=".8" stop-color="#5a64c8"/><stop offset="1" stop-color="#a3adf5"/>
+    </linearGradient>
+    <linearGradient id="r" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e2e6ff"/><stop offset=".5" stop-color="#8c97e6"/>
+      <stop offset=".52" stop-color="#3a4290"/><stop offset="1" stop-color="#a3adf5"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(3 2.5) scale(.86) translate(-3 -2.5)"><path d="M3 2.5 L3 24 L8.6 18.6 L12.4 27.2 L16.2 25.6 L12.5 17.2 L20.2 17.2 Z"
+        fill="url(#b)" stroke="url(#r)" stroke-width="1.4" stroke-linejoin="round"/>
+  <path d="M5 6.5 L5 12.5 L9 9.8 Z" fill="#fff" opacity=".7"/></g>
+</svg>

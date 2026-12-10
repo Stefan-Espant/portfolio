@@ -193,7 +193,7 @@ const dataTag = `<script type="application/json" data-gallery-images data-wald-n
     color: #fff;
     font-size: 1.15rem;
     background: rgb(255 255 255 / 0.12);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
   & .lightbox__btn:hover {
     background: rgb(255 255 255 / 0.22);

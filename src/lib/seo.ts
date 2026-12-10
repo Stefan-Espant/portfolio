@@ -13,7 +13,7 @@ const JOB_TITLE: Record<Locale, string> = {
   en: 'Frontend developer and designer',
   de: 'Frontend-Entwickler und Designer'
 }
-const KNOWS_ABOUT = ['Frontend development', 'Web design', 'HTML', 'CSS', 'JavaScript', 'TypeScript', 'Accessibility', 'Web performance', 'Vue', 'Nuxt', 'SvelteKit', 'Node.js', '.NET', 'Headless CMS', 'Graphic design', 'Print design']
+const KNOWS_ABOUT = ['Frontend development', 'Web design', 'HTML', 'CSS', 'JavaScript', 'TypeScript', 'Accessibility', 'Web performance', 'Vue', 'Nuxt', 'SvelteKit', 'Node.js', 'Headless CMS', 'Graphic design', 'Print design']
 
 export const PERSON_ID = () => absoluteUrl('/#person')
 export const WEBSITE_ID = () => absoluteUrl('/#website')
@@ -30,7 +30,6 @@ export function personNode(locale: Locale): Json {
     image: absoluteUrl('/images/stefan/webp/stefan-376.webp'),
     jobTitle: JOB_TITLE[locale],
     email: `mailto:${CONTACT_EMAIL}`,
-    worksFor: { '@type': 'Organization', name: 'Esens Design' },
     founder: { '@type': 'Organization', name: 'Espant Design' },
     alumniOf: [
       { '@type': 'CollegeOrUniversity', name: 'Hogeschool van Amsterdam', sameAs: 'https://www.hva.nl' },
@@ -172,8 +171,8 @@ export function buildLlms(input: { projects: Project[]; posts: Post[] }): string
     `> ${SITE_NAME} is a frontend developer and designer from the Netherlands who designs and builds fast, accessible websites, and the creator of the static-first web framework WaldJS and the headless CMS Centaur CMS.`,
     '',
     '- Graduate of Frontend Design & Development at the Amsterdam University of Applied Sciences (Hogeschool van Amsterdam), and earlier Media Design and Desktop Publishing at Mediacollege Amsterdam.',
-    '- Junior frontend developer at Esens Design since September 2024, and owner of Espant Design (graphic and web design).',
-    '- Works with HTML, CSS, JavaScript, TypeScript, Vue/Nuxt, SvelteKit, Node.js, .NET 8, PostgreSQL, Figma and Adobe Creative Cloud.',
+    '- Frontend developer at Pepperflow (June to November 2026), before that developer at Esens Design (September 2024 to May 2026), and owner of Espant Design (graphic and web design).',
+    '- Works with HTML, CSS, JavaScript, TypeScript, Vue/Nuxt, SvelteKit, Node.js, PostgreSQL, Figma and Adobe Creative Cloud.',
     '- The site is available in Dutch (default, /), English (/en) and German (/de).',
     '',
     '## Pages',
