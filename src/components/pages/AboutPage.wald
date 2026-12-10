@@ -260,7 +260,7 @@ const alternates = routeAlternates('about')
     box-shadow: var(--edge);
     color: var(--ink);
     font: 500 var(--text-sm) / 1.2 var(--font-sans);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
   & .bottles__btn[aria-pressed='true'] {
     background: var(--ink);
@@ -277,11 +277,12 @@ const alternates = routeAlternates('about')
     height: 100%;
     /* pan-y: verticaal scrollen blijft werken op touch, horizontaal vegen schudt de fles */
     touch-action: pan-y;
-    cursor: grab;
+    /* chrome pijl (zie base.css); tijdens slepen iets ingedrukt */
+    cursor: url('/images/cursor/chrome.svg') 3 3, default;
     -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 52%, #000 60%, transparent 100%);
     mask-image: radial-gradient(ellipse 62% 64% at 50% 52%, #000 60%, transparent 100%);
   }
-  & .bottles canvas:active { cursor: grabbing; }
+  & .bottles canvas:active { cursor: url('/images/cursor/chrome-active.svg') 3 3, default; }
   & .bottles__names span {
     position: absolute;
     transform: translate(-50%, 1.9rem);

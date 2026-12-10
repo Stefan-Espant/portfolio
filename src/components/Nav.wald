@@ -158,7 +158,7 @@ const langMenu = renderTemplate`<details class="nav__lang" data-lang-menu>
     box-shadow: var(--edge);
     color: var(--ink);
     font: inherit;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
   /* Taalmenu */
   & .nav__lang {
@@ -358,7 +358,7 @@ const langMenu = renderTemplate`<details class="nav__lang" data-lang-menu>
     background: var(--card);
     color: var(--ink);
     font: inherit;
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
   & .nav__overlay-lang[aria-current] {
     background: var(--ink);

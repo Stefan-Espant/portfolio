@@ -79,7 +79,7 @@ const alternates = routeAlternates('work')
     box-shadow: var(--edge);
     color: var(--ink);
     font: 500 var(--text-sm) / 1.2 var(--font-sans);
-    cursor: pointer;
+    cursor: var(--cursor-pointer, pointer);
   }
   & .work__filters button[aria-pressed='true'] {
     background: var(--ink);

@@ -178,7 +178,7 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
   color: var(--on-accent);
   font: 600 0.9375rem/1.2 var(--font-sans);
   text-decoration: none;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 .btn--ink { background: var(--ink); color: var(--bg); }
 .btn--ghost { background: var(--card); color: var(--ink); box-shadow: var(--edge), inset 0 0 0 1px var(--line); }
@@ -284,4 +284,16 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
   z-index: 1;
   border: 1px solid var(--line);
   border-radius: inherit;
+}
+
+/* ── Cursor ──────────────────────────────────────────────────────────────────────────────── */
+/* Chrome pijl en handje, in het metaal van de .tag (public/images/cursor). Tekstvelden houden de
+   tekstcursor; uitgeschakeld knoppen de standaard. Niet in forced-colors: daar telt de systeemcursor. */
+@media (pointer: fine) and (forced-colors: none) {
+  :root { --cursor-pointer: url('/images/cursor/chrome-pointer.svg') 10 3, pointer; }
+  html { cursor: url('/images/cursor/chrome.svg') 3 3, auto; }
+  :is(a[href], button:not(:disabled), summary, label[for], select, [role='button'], [role='tab'], [role='option'], input:is([type='checkbox'], [type='radio'], [type='submit'], [type='button'])) {
+    cursor: var(--cursor-pointer);
+  }
+  :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']), textarea, [contenteditable='true']) { cursor: text; }
 }
