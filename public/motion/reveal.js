@@ -1,8 +1,13 @@
 // Onthullen bij scrollen (spec 2026-11-15, Motion: reveal): sectiekoppen per regel uit een masker,
 // en kaarten in grids die opbouwen zodra ze in beeld komen.
 
+// GSAP laadt pas na het load-event. Wat dan al in beeld staat, heeft de bezoeker al gezien: niet opnieuw
+// verbergen, anders verdwijnt het even en komt het nog eens binnen (flikkeren na een paginawissel).
+const inView = el => el.getBoundingClientRect().top < window.innerHeight
+
 export function headings(gsap, SplitText) {
   gsap.utils.toArray('[data-motion="reveal"]').forEach(title => {
+    if (inView(title)) return
     const split = SplitText.create(title, { type: 'lines', mask: 'lines', linesClass: 'split-line' })
     gsap.from(split.lines, {
       yPercent: 110,
@@ -17,7 +22,7 @@ export function headings(gsap, SplitText) {
 
 export function rise(gsap, ScrollTrigger) {
   gsap.utils.toArray('[data-motion="rise"]').forEach(group => {
-    const items = [...group.children]
+    const items = [...group.children].filter(item => !inView(item))
     if (!items.length) return
     gsap.set(items, { autoAlpha: 0, y: 30 })
     ScrollTrigger.batch(items, {
@@ -35,7 +40,7 @@ export function rise(gsap, ScrollTrigger) {
 export function unveil(gsap, SplitText) {
   gsap.utils.toArray('.project-card').forEach(card => {
     if (card.closest('[data-motion="hscroll"]')) return
-    if (card.getBoundingClientRect().top < window.innerHeight) return
+    if (inView(card)) return
     const cover = card.querySelector('.project-card__cover')
     const title = card.querySelector('.project-card__title')
     const rest = card.querySelectorAll('.project-card__meta, .project-card__summary')
