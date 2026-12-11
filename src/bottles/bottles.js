@@ -35,7 +35,10 @@ export function bottles(root, text) {
   groups.forEach((g, i) => { names.children[i].textContent = g.name })
   const tip = document.createElement('span')
   tip.className = 'tag bottles__tip'
-  stage.append(names, tip)
+  // HTML-in-Canvas: bronlabels als echte elementen (zie htmlLabel). Onzichtbaar; alleen de snapshot telt.
+  const labelHost = document.createElement('div')
+  labelHost.className = 'bottles__labels'
+  stage.append(names, tip, labelHost)
 
   const controls = document.createElement('div')
   controls.className = 'bottles__controls'
@@ -139,6 +142,7 @@ export function bottles(root, text) {
       const geo = pillGeometry(len, textures.capV)
       const mat = chrome({ color: 0xffffff, metalness: 0.8, roughness: 0.15, map: textures.map, emissiveMap: textures.emissiveMap, emissive: 0xffffff, emissiveIntensity: 0.55 })
       disposables.push(textures.map, textures.emissiveMap, mat, geo)
+      if (HTML_IN_CANVAS) htmlLabel(labelHost, label, textures, wake)
       const mesh = new THREE.Mesh(geo, mat)
       mesh.userData = { label }
       mesh.castShadow = true; mesh.receiveShadow = true
@@ -389,7 +393,47 @@ function pillTextures(label, len, fontFamily) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4
     return t
   }
-  return { map: make(true), emissiveMap: make(false), capV: STRIP / 2 / (H + STRIP) }
+  const map = make(true), emissiveMap = make(false)
+  const probe = document.createElement('canvas').getContext('2d')
+  probe.font = `600 75px ${fontFamily}`
+  const size = Math.min(75, 75 * Math.min(H * 0.86 / probe.measureText(label).width, (W / 3) * 0.6 / 75))
+  return { map, emissiveMap, capV: STRIP / 2 / (H + STRIP), W, H, STRIP, size }
+}
+
+// HTML-in-Canvas (Chrome 157+): het label als echt <span> met de typografie van de site, via
+// drawElementImage op dezelfde plekken getekend als de fillText-versie. De fillText-labels staan er
+// eerst; zonder ondersteuning, of als het tekenen mislukt, blijven die gewoon staan.
+const HTML_IN_CANVAS = typeof CanvasRenderingContext2D !== 'undefined' && 'drawElementImage' in CanvasRenderingContext2D.prototype && 'requestPaint' in HTMLCanvasElement.prototype
+function htmlLabel(host, label, t, onReady) {
+  const { W, H, STRIP, size } = t
+  const c = document.createElement('canvas')
+  c.width = W; c.height = H + STRIP
+  c.setAttribute('content', 'drawable')
+  const el = document.createElement('span')
+  el.className = 'bottles__label'
+  el.setAttribute('drawable', '')
+  el.textContent = label
+  c.append(el); host.append(c)
+  // passend maken in het eigen lettertype (smaller dan de body-font): zo groot mogelijk binnen het vlak
+  const font = getComputedStyle(el).fontFamily
+  const probe = document.createElement('canvas').getContext('2d')
+  probe.font = `700 100px ${font}`
+  const fit = Math.min(100 * H * 0.86 / probe.measureText(label).width, (W / 3) * 0.66)
+  el.style.cssText = `width:${H}px;height:${W / 3}px;font-size:${Math.max(size, fit)}px`
+  const g = c.getContext('2d')
+  const paint = (bg, fg, target) => {
+    g.reset()
+    g.fillStyle = bg; g.fillRect(0, 0, W, H)
+    g.fillStyle = fg; g.fillRect(0, H, W, STRIP)
+    for (const u of [1 / 6, 1 / 2, 5 / 6]) { g.save(); g.translate(W * u, H / 2); g.rotate(Math.PI / 2); g.drawElementImage(el, -H / 2, -W / 6); g.restore() }
+    const tg = target.image.getContext('2d'); tg.clearRect(0, 0, W, H + STRIP); tg.drawImage(c, 0, 0)
+    target.needsUpdate = true
+  }
+  c.onpaint = () => {
+    try { paint('#000', '#000', t.emissiveMap); paint('#6670c4', '#8c97e6', t.map); onReady() }
+    catch { c.onpaint = null }   // bijv. nog geen snapshot: fillText-label blijft staan
+  }
+  c.requestPaint()
 }
 
 // capsule als één geometrie: open cilinder (UV over het label) + twee halve bollen (UV in de kopjes-strook)
