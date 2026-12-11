@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <defs>
+    <!-- chrome zoals chrome.svg; verticaal, met de donkere "horizon" in het midden van de staaf -->
+    <linearGradient id="b" x1="0" y1="0" x2=".25" y2="1">
+      <stop offset="0" stop-color="#f6f7ff"/><stop offset=".42" stop-color="#b9c0f5"/>
+      <stop offset=".5" stop-color="#6f79d4"/><stop offset=".52" stop-color="#2a3190"/>
+      <stop offset=".8" stop-color="#5a64c8"/><stop offset="1" stop-color="#a3adf5"/>
+    </linearGradient>
+  </defs>
+  <!-- tekstcursor (I-balk); donkere rand zodat hij ook op witte invoervelden zichtbaar is. Hotspot 16 16. -->
+  <path d="M10 5h4.5q1.5 0 1.5 1.5q0-1.5 1.5-1.5H22v2.4h-3.5q-1 0-1 1v15.2q0 1 1 1H22V27h-4.5q-1.5 0-1.5-1.5q0 1.5-1.5 1.5H10v-2.4h3.5q1 0 1-1V8.4q0-1-1-1H10Z"
+        fill="url(#b)" stroke="#1b1f5e" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M15.2 9v6" stroke="#fff" stroke-width=".9" stroke-linecap="round" opacity=".75"/>
+</svg>
