@@ -345,7 +345,8 @@ export function bottles(root, text) {
     still = energy < 0.002 && !motionOn ? still + 1 : 0
     if (still > 45 || !visible) { running = false; renderer.setAnimationLoop(null) }
   }
-  const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) wake() })
+  // glans op de HTML-labels alleen als de flessen in beeld zijn: elke beweging is een nieuwe textuur-upload
+  const io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; labelHost.classList.toggle('is-live', visible); if (visible) wake() })
   io.observe(stage)
   root.classList.add('has-bottles')
   layout()
@@ -413,6 +414,7 @@ function htmlLabel(host, label, t, onReady) {
   el.className = 'bottles__label'
   el.setAttribute('drawable', '')
   el.textContent = label
+  el.style.setProperty('--sheen-delay', `${(Math.random() * 6).toFixed(2)}s`)   // niet allemaal tegelijk
   c.append(el); host.append(c)
   // passend maken in het eigen lettertype (smaller dan de body-font): zo groot mogelijk binnen het vlak
   const font = getComputedStyle(el).fontFamily

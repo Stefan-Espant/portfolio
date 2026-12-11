@@ -290,13 +290,15 @@ code, pre { font-family: var(--font-mono); font-size: 0.9em; }
 }
 
 /* ── Cursor ──────────────────────────────────────────────────────────────────────────────── */
-/* Chrome pijl en handje, in het metaal van de .tag (public/images/cursor). Tekstvelden houden de
-   tekstcursor; uitgeschakeld knoppen de standaard. Niet in forced-colors: daar telt de systeemcursor. */
+/* Chrome pijl, handje en tekstcursor, in het metaal van de .tag (public/images/cursor). Labels en
+   uitgeschakelde elementen krijgen de pijl. Niet in forced-colors: daar telt de systeemcursor. */
 @media (pointer: fine) and (forced-colors: none) {
   :root { --cursor-pointer: url('/images/cursor/chrome-pointer.svg') 10 3, pointer; }
   html { cursor: url('/images/cursor/chrome.svg') 3 3, auto; }
+  /* De browser zet labels en uitgeschakelde bedieningselementen op cursor: default (systeempijl). */
+  :is(label, :disabled) { cursor: url('/images/cursor/chrome.svg') 3 3, default; }
   :is(a[href], button:not(:disabled), summary, label[for], select, [role='button'], [role='tab'], [role='option'], input:is([type='checkbox'], [type='radio'], [type='submit'], [type='button'])) {
     cursor: var(--cursor-pointer);
   }
-  :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']), textarea, [contenteditable='true']) { cursor: text; }
+  :is(input:not([type='checkbox'], [type='radio'], [type='submit'], [type='button']), textarea, [contenteditable='true']) { cursor: url('/images/cursor/chrome-text.svg') 16 16, text; }
 }

@@ -294,7 +294,13 @@ const alternates = routeAlternates('about')
   & .bottles__label {
     display: flex; align-items: center; justify-content: center; white-space: nowrap;
     font-family: var(--font-display); font-weight: 700; line-height: 1;
-    color: #fff; text-shadow: 0 1px 0 rgb(20 26 143 / 0.55);
+    /* glans: een lichte band in de tekstkleur die over de letters schuift (background-clip: text) */
+    background: linear-gradient(105deg, #cfd5ff 42%, #fff 48%, #fff 52%, #cfd5ff 58%) 100% 0 / 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 1px 0 rgb(20 26 143 / 0.55));
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .bottles__labels.is-live .bottles__label { animation: label-sheen 6s cubic-bezier(0.6, 0, 0.2, 1) var(--sheen-delay, 0s) infinite; }
   }
   & .bottles canvas:active { cursor: url('/images/cursor/chrome-active.svg') 3 3, default; }
   & .bottles__names span {
@@ -329,4 +335,5 @@ const alternates = routeAlternates('about')
     & .bottles canvas { --fade-y: linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent); }
   }
 }
+@keyframes label-sheen { 0% { background-position: 100% 0; } 16%, 100% { background-position: 0 0; } }
 </style>
