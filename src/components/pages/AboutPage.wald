@@ -279,8 +279,14 @@ const alternates = routeAlternates('about')
     touch-action: pan-y;
     /* chrome pijl (zie base.css); tijdens slepen iets ingedrukt */
     cursor: url('/images/cursor/chrome.svg') 3 3, default;
-    -webkit-mask-image: radial-gradient(ellipse 62% 64% at 50% 52%, #000 60%, transparent 100%);
-    mask-image: radial-gradient(ellipse 62% 64% at 50% 52%, #000 60%, transparent 100%);
+    /* Randen laten wegvloeien in de achtergrond. Twee rechte overgangen in plaats van een ovaal: een ovaal
+       raakte de hoeken waar de doppen van de buitenste flessen staan, waardoor die verwaterd oogden. */
+    --fade-x: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    --fade-y: linear-gradient(180deg, transparent, #000 24%, #000 90%, transparent);
+    -webkit-mask-image: var(--fade-x), var(--fade-y);
+    -webkit-mask-composite: source-in;
+    mask-image: var(--fade-x), var(--fade-y);
+    mask-composite: intersect;
   }
   & .bottles canvas:active { cursor: url('/images/cursor/chrome-active.svg') 3 3, default; }
   & .bottles__names span {
@@ -311,6 +317,8 @@ const alternates = routeAlternates('about')
   }
   @media (max-width: 40rem) {
     & .bottles { height: clamp(34rem, 165vw, 46rem); }
+    /* twee rijen: de bovenste doppen staan hoog in het canvas */
+    & .bottles canvas { --fade-y: linear-gradient(180deg, transparent, #000 6%, #000 94%, transparent); }
   }
 }
 </style>
