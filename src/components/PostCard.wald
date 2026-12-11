@@ -65,7 +65,7 @@ const meta = [tag, date, minutes].filter(Boolean).join('<span aria-hidden="true"
     font-size: var(--text-sm);
   }
   & .post-card__title {
-    font-size: 1.45rem;
+    font-size: clamp(1.75rem, 1.3rem + 1.2vw, 2.25rem);
     line-height: 0.8;
   }
   & .post-card__excerpt {
